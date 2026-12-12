@@ -143,7 +143,7 @@ function ProjectCard({ project, index }) {
       </div>`}
 
       <div className="card__links">
-        ${project.private && html`<span className="card__private">${t.privateNote}</span>`}
+        ${project.private && html`<span className="tag">${t.privateNote}</span>`}
         ${project.links.map(
           (link) => html`<a
             key=${link.url}
