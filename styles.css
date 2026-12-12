@@ -525,6 +525,10 @@ html[dir='rtl'] .progress { transform-origin: 100% 50%; }
   text-transform: uppercase;
   color: var(--muted);
 }
+html[lang='ar'] .hero__cue { letter-spacing: .02em; font-size: 11px; }
+
+@media (max-height: 820px) { .hero__cue { display: none; } }
+
 .hero__cue::after {
   content: '';
   width: 1px;
