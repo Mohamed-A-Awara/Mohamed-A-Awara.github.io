@@ -41,12 +41,13 @@ export const ui = {
     factStackValue: 'MERN · TypeScript',
     workTitle: 'Selected work',
     workLede:
-      'Ten systems in the main list, then the practice that came before them. Each card links to the code, and to a running demo where one is live.',
+      'Twelve systems in the main list, then the practice that came before them. Each card links to the code, and to a running demo where one is live.',
     filters: { all: 'All', fullstack: 'Full stack', frontend: 'Frontend', backend: 'Backend', practice: 'Practice' },
     kinds: { fullstack: 'Full stack', frontend: 'Frontend', backend: 'Backend', practice: 'Practice' },
     linkDemo: 'Live demo',
     linkCode: 'Code',
     linkApi: 'API repo',
+    privateNote: 'Internal system · code not public',
     practiceTitle: 'Practice & exercises',
     practiceLede:
       'The repositories behind the main list: course exercises, first layouts and rebuilds, kept public as they were written.',
@@ -88,12 +89,13 @@ export const ui = {
     factStackValue: 'MERN · TypeScript',
     workTitle: 'أعمال مختارة',
     workLede:
-      'عشرة أنظمة في القائمة الأساسية، وبعدهم التمارين اللي جت قبلهم. كل كارت فيه لينك الكود، ولينك تجربة حية لو فيه نسخة شغالة.',
+      'اتناشر نظام في القائمة الأساسية، وبعدهم التمارين اللي جت قبلهم. كل كارت فيه لينك الكود، ولينك تجربة حية لو فيه نسخة شغالة.',
     filters: { all: 'الكل', fullstack: 'فول ستاك', frontend: 'واجهة', backend: 'باك إند', practice: 'تمارين' },
     kinds: { fullstack: 'فول ستاك', frontend: 'واجهة', backend: 'باك إند', practice: 'تمارين' },
     linkDemo: 'تجربة حية',
     linkCode: 'الكود',
     linkApi: 'مستودع الـAPI',
+    privateNote: 'نظام داخلي · الكود مش متاح',
     practiceTitle: 'تمارين وشغل قديم',
     practiceLede: 'المستودعات اللي ورا القائمة الأساسية: تمارين كورسات وأول تخطيطات وإعادة بناء، سايبها زي ما اتكتبت.',
     practiceCount: 'مستودع',
@@ -116,6 +118,74 @@ export const marquee = [
 ];
 
 export const projects = [
+  {
+    id: 'sms',
+    kind: 'fullstack',
+    year: '2026',
+    private: true,
+    name: { en: 'School management system', ar: 'نظام إدارة مدرسة' },
+    tagline: {
+      en: "A student's whole journey in one system, with a three-track Virtual Lab inside it.",
+      ar: 'رحلة الطالب كاملة في نظام واحد، وجواه معمل افتراضي بتلات مسارات.',
+    },
+    desc: {
+      en: 'A prototype that covers the school end to end: application and entrance exams, student affairs, class and capstone placement, staff affairs, quality affairs, and training and follow-up for parents and students, in Arabic and English. Inside it sits a Virtual Lab with three tracks: Python, electronics and telecom on a breadboard, and a Packet Tracer style network simulator with an IOS-style CLI, DHCP and a simulation mode.',
+      ar: 'نموذج أولي بيغطي المدرسة من أولها لآخرها: التقديم وامتحانات القبول، وشؤون الطلاب، وتوزيع الفصول والكابستون، وشؤون العاملين، وشؤون الجودة، والتدريب والمتابعة لأولياء الأمور والطلاب، بعربي وإنجليزي. وجواه معمل افتراضي بتلات مسارات: بايثون، وإلكترونيات واتصالات على بورد، ومحاكي شبكات على طريقة Packet Tracer فيه CLI بشكل IOS وDHCP ووضع محاكاة.',
+    },
+    highlights: {
+      en: ['Bilingual RTL', 'Three-track Virtual Lab', 'Internal prototype'],
+      ar: ['عربي وإنجليزي RTL', 'معمل افتراضي بتلات مسارات', 'نموذج داخلي'],
+    },
+    features: {
+      en: [
+        'Application and entrance exams through to student affairs and class placement.',
+        'Staff affairs, quality affairs, and training and follow-up for parents and students.',
+        'Virtual Lab: Python, electronics and telecom, and a network simulator with an IOS-style CLI, DHCP and a simulation mode.',
+        'Arabic and English with a real right-to-left layout.',
+      ],
+      ar: [
+        'التقديم وامتحانات القبول لحد شؤون الطلاب وتوزيع الفصول.',
+        'شؤون العاملين والجودة والتدريب والمتابعة لأولياء الأمور والطلاب.',
+        'معمل افتراضي: بايثون، وإلكترونيات واتصالات، ومحاكي شبكات بـCLI على شكل IOS وDHCP ووضع محاكاة.',
+        'عربي وإنجليزي بتخطيط RTL حقيقي.',
+      ],
+    },
+    stack: [],
+    links: [],
+  },
+  {
+    id: 'capstone',
+    kind: 'fullstack',
+    year: '2026',
+    private: true,
+    name: { en: 'Capstone system', ar: 'نظام الكابستون' },
+    tagline: {
+      en: "A capstone programme from proposal to delivery, wired into the company's follow-up system.",
+      ar: 'برنامج كابستون من المقترح للتسليم، متوصل بنظام المتابعة في الشركة.',
+    },
+    desc: {
+      en: 'An API and a dashboard for running capstone work: roles, projects and proposals, support requests and journal entries, with a push integration into the Follow Up system for people, trainings, tasks and attendance. Deliveries leave through an outbox, and an admin page lists every failed delivery with its reason.',
+      ar: 'API ولوحة تحكم لإدارة شغل الكابستون: أدوار ومشاريع ومقترحات، وطلبات دعم ودفاتر يوميات، مع تكامل دفع بيانات لنظام المتابعة يشمل الأشخاص والتدريبات والمهام والحضور. التسليمات بتخرج من outbox، وصفحة أدمن بتعرض كل تسليم فشل وسببه.',
+    },
+    highlights: {
+      en: ['API + dashboard', 'Delivery outbox', 'Internal system'],
+      ar: ['API ولوحة تحكم', 'outbox للتسليم', 'نظام داخلي'],
+    },
+    features: {
+      en: [
+        'Roles, projects and proposals, with support requests and journal entries.',
+        'Pushes people, trainings, tasks and attendance into the follow-up system.',
+        'A delivery outbox, and an admin page that shows failed deliveries and their reasons.',
+      ],
+      ar: [
+        'أدوار ومشاريع ومقترحات، مع طلبات دعم ودفاتر يوميات.',
+        'بيدفع الأشخاص والتدريبات والمهام والحضور لنظام المتابعة.',
+        'outbox للتسليم، وصفحة أدمن بتعرض التسليمات الفاشلة وأسبابها.',
+      ],
+    },
+    stack: [],
+    links: [],
+  },
   {
     id: 'lms',
     kind: 'fullstack',
