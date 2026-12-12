@@ -4,7 +4,7 @@ import { html } from './components.js';
 import { useApp } from './context.js';
 
 // Three plates stacked in depth: interface, API, data.
-// The assembly tilts with the pointer and each plate drifts on its own.
+// The assembly tilts with the pointer, drifts on its own, and sits over a grid floor.
 
 const layers = [
   { key: 'ui', label: { en: 'Layer 01 · interface', ar: 'الطبقة ٠١ · الواجهة' }, title: 'React · TypeScript', x: -64, y: -100, z: 56, bars: [46, 30, 38] },
@@ -34,14 +34,19 @@ export function StackScene() {
 
   return html`<div className="scene" aria-hidden="true">
     <div className="scene__beam"></div>
+    <div className="scene__floor"></div>
+    <div className="scene__orbit"></div>
+    <div className="scene__orbit scene__orbit--2"></div>
+
     <${motion.div}
       className="scene__inner"
       style=${{
         rotateX: reduce ? 46 : tiltX,
         rotateY: reduce ? -10 : tiltY,
-        rotateZ: -20,
         transformStyle: 'preserve-3d',
       }}
+      animate=${reduce ? {} : { rotateZ: [-22, -16, -22] }}
+      transition=${reduce ? {} : { duration: 18, repeat: Infinity, ease: 'easeInOut' }}
     >
       ${layers.map(
         (layer, i) => html`<${motion.div}
