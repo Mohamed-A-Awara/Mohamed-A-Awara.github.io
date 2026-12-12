@@ -137,11 +137,13 @@ function ProjectCard({ project, index }) {
         ${project.features[lang].map((f) => html`<li key=${f}>${f}</li>`)}
       </ul>
 
-      <div className="card__stack">
+      ${project.stack.length > 0 &&
+      html`<div className="card__stack">
         ${project.stack.map((s) => html`<span className="tag" key=${s}>${s}</span>`)}
-      </div>
+      </div>`}
 
       <div className="card__links">
+        ${project.private && html`<span className="card__private">${t.privateNote}</span>`}
         ${project.links.map(
           (link) => html`<a
             key=${link.url}
