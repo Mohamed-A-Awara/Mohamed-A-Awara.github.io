@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'https://esm.sh/react@18.3.1'
 import { motion, AnimatePresence, useMotionValue, useSpring, useReducedMotion } from 'https://esm.sh/framer-motion@11.11.17?deps=react@18.3.1,react-dom@18.3.1';
 import htm from 'https://esm.sh/htm@3.1.1';
 import { useApp } from './context.js';
-import { profile, ui } from './data.js';
+import { profile } from './data.js';
 
 export const html = htm.bind(React.createElement);
 
@@ -25,11 +25,13 @@ export const Icon = {
   menu: (p) => svg(p, html`<path d="M4 7h16M4 12h16M4 17h16" />`),
   close: (p) => svg(p, html`<path d="M6 6l12 12M18 6 6 18" />`),
   globe: (p) => svg(p, html`<circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18" />`),
+  code: (p) => svg(p, html`<path d="m8 6-6 6 6 6M16 6l6 6-6 6" />`),
+  layers: (p) => svg(p, html`<path d="m12 3 9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17l9 5 9-5" />`),
 };
 
 /* ---------------- motion helpers ---------------- */
 
-export function Reveal({ children, delay = 0, y = 18, className = '' }) {
+export function Reveal({ children, delay = 0, y = 20, className = '' }) {
   const reduce = useReducedMotion();
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
@@ -41,8 +43,6 @@ export function Reveal({ children, delay = 0, y = 18, className = '' }) {
     }
     const el = ref.current;
     if (!el) return;
-
-    // Already on screen at mount: show it, no waiting on the observer.
     const box = el.getBoundingClientRect();
     if (box.top < window.innerHeight && box.bottom > 0) {
       setShown(true);
@@ -70,7 +70,7 @@ export function Reveal({ children, delay = 0, y = 18, className = '' }) {
     className=${className}
     initial=${false}
     animate=${{ opacity: shown ? 1 : 0, y: shown ? 0 : y }}
-    transition=${{ duration: 0.6, delay, ease: [0.22, 0.61, 0.36, 1] }}
+    transition=${{ duration: 0.65, delay, ease: [0.22, 0.61, 0.36, 1] }}
   >${children}<//>`;
 }
 
@@ -80,25 +80,27 @@ export function TiltCard({ children }) {
   const ry = useMotionValue(0);
   const srx = useSpring(rx, { stiffness: 200, damping: 20 });
   const sry = useSpring(ry, { stiffness: 200, damping: 20 });
+  const ref = useRef(null);
 
   const move = (e) => {
-    if (reduce) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    ry.set(px * 7);
-    rx.set(-py * 7);
+    const el = ref.current;
+    if (!el || reduce) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    el.style.setProperty('--mx', `${px * 100}%`);
+    el.style.setProperty('--my', `${py * 100}%`);
+    ry.set((px - 0.5) * 7);
+    rx.set(-(py - 0.5) * 7);
   };
   const leave = () => {
     rx.set(0);
     ry.set(0);
   };
 
-  return html`<div className="card-wrap">
+  return html`<div className="card-wrap" ref=${ref} onMouseMove=${move} onMouseLeave=${leave}>
     <${motion.div}
       className="card"
-      onMouseMove=${move}
-      onMouseLeave=${leave}
       style=${{ rotateX: srx, rotateY: sry, transformStyle: 'preserve-3d' }}
     >${children}<//>
   </div>`;
@@ -201,12 +203,51 @@ export function Header() {
   <//>`;
 }
 
+/* ---------------- section rail ---------------- */
+
+export function SectionRail() {
+  const { t } = useApp();
+  const [active, setActive] = useState('about');
+  const items = [
+    ['about', '01', t.nav.about],
+    ['work', '02', t.nav.work],
+    ['experience', '03', t.nav.experience],
+    ['skills', '04', t.nav.skills],
+    ['contact', '05', t.nav.contact],
+  ];
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(e.target.id);
+        });
+      },
+      { rootMargin: '-45% 0px -45% 0px' }
+    );
+    items.forEach(([id]) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
+
+  return html`<nav className="rail" aria-label="Sections">
+    ${items.map(
+      ([id, num, label]) => html`<a key=${id} href=${'#' + id} data-active=${String(active === id)}>
+        <span>${num} ${label}</span>
+      </a>`
+    )}
+  </nav>`;
+}
+
 /* ---------------- section heading ---------------- */
 
 export function SectionHead({ id, title, lede, eyebrow }) {
   return html`<div className="head">
     <div>
-      ${eyebrow && html`<div className="eyebrow" style=${{ marginBottom: '14px' }}>${eyebrow}</div>`}
+      ${eyebrow && html`<div className="eyebrow" style=${{ marginBottom: '16px' }}>${eyebrow}</div>`}
       <h2 className="head__title" id=${id}>${title}</h2>
     </div>
     ${lede && html`<p className="head__lede">${lede}</p>`}
@@ -216,17 +257,11 @@ export function SectionHead({ id, title, lede, eyebrow }) {
 /* ---------------- marquee ---------------- */
 
 export function Marquee({ items }) {
-  const reduce = useReducedMotion();
-  const row = html`<div className="marquee__item">
-    ${items.map((item) => html`<span key=${item}>${item}</span>`)}
+  const row = (rev) => html`<div className=${'marquee__track' + (rev ? ' marquee__track--rev' : '')}>
+    ${items.map((item) => html`<span className="marquee__item" key=${item + (rev ? '-r' : '')}>${item}</span>`)}
+    ${items.map((item) => html`<span className="marquee__item" key=${item + (rev ? '-r2' : '-2')}>${item}</span>`)}
   </div>`;
-  return html`<div className="marquee" aria-hidden="true">
-    <${motion.div}
-      className="marquee__track"
-      animate=${reduce ? {} : { x: ['0%', '-50%'] }}
-      transition=${reduce ? {} : { duration: 38, ease: 'linear', repeat: Infinity }}
-    >${row}${row}<//>
-  </div>`;
+  return html`<div className="marquee" aria-hidden="true">${row(false)}${row(true)}</div>`;
 }
 
 /* ---------------- footer ---------------- */
