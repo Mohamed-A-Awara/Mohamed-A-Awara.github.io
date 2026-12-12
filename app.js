@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'https://esm.sh/react@18.3.1';
 import { createRoot } from 'https://esm.sh/react-dom@18.3.1/client';
 import { AppCtx } from './context.js';
-import { html, Header, Footer, Marquee } from './components.js';
+import { html, Header, Footer, Marquee, SectionRail } from './components.js';
 import { Hero, About, Work, Experience, Skills, Contact } from './sections.js';
 import { ui, marquee, profile } from './data.js';
 
@@ -38,6 +38,7 @@ function App() {
 
   return html`<${AppCtx.Provider} value=${value}>
     <${Header} />
+    <${SectionRail} />
     <main>
       <${Hero} />
       <${Marquee} items=${marquee} />
