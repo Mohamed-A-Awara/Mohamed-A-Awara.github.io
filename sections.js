@@ -1,26 +1,33 @@
-import React, { useMemo, useState } from 'https://esm.sh/react@18.3.1';
-import { motion, AnimatePresence, useReducedMotion } from 'https://esm.sh/framer-motion@11.11.17?deps=react@18.3.1,react-dom@18.3.1';
+import React, { useMemo, useRef, useState } from 'https://esm.sh/react@18.3.1';
+import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from 'https://esm.sh/framer-motion@11.11.17?deps=react@18.3.1,react-dom@18.3.1';
 import { html, Icon, Reveal, SectionHead, TiltCard } from './components.js';
 import { StackScene } from './scene.js';
 import { useApp } from './context.js';
-import { profile, projects, experience, earlier, education, skills } from './data.js';
+import { profile, projects, practice, experience, earlier, education, skills } from './data.js';
+
+const pad = (n) => String(n).padStart(2, '0');
 
 /* ---------------- hero ---------------- */
 
 export function Hero() {
   const { t, lang } = useApp();
   const reduce = useReducedMotion();
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const yText = useTransform(scrollYProgress, [0, 1], [0, -70]);
+  const yScene = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const fade = useTransform(scrollYProgress, [0, 0.85], [1, 0]);
 
   const line = {
-    hidden: { opacity: 0, y: 18 },
-    show: (i) => ({ opacity: 1, y: 0, transition: { duration: 0.7, delay: 0.08 * i, ease: [0.22, 0.61, 0.36, 1] } }),
+    hidden: { opacity: 0, y: 22 },
+    show: (i) => ({ opacity: 1, y: 0, transition: { duration: 0.8, delay: 0.09 * i, ease: [0.22, 0.61, 0.36, 1] } }),
   };
 
-  return html`<section className="hero" id="top">
+  return html`<section className="hero" id="top" ref=${ref}>
     <div className="hero__bg"></div>
     <div className="hero__glow"></div>
     <div className="wrap hero__grid">
-      <div>
+      <${motion.div} style=${reduce ? {} : { y: yText, opacity: fade }}>
         <${motion.div} custom=${0} variants=${line} initial=${reduce ? false : 'hidden'} animate="show">
           <div className="eyebrow">${profile.role[lang]} · ${profile.stackLine[lang]}</div>
         <//>
@@ -51,10 +58,13 @@ export function Hero() {
               </span>`
           )}
         <//>
-      </div>
+      <//>
 
-      <${StackScene} />
+      <${motion.div} style=${reduce ? {} : { y: yScene }}>
+        <${StackScene} />
+      <//>
     </div>
+    <div className="hero__cue">${t.scrollCue}</div>
   </section>`;
 }
 
@@ -80,7 +90,7 @@ export function About() {
         <${Reveal} delay=${0.08}>
           <div className="about__card">
             <div className="about__head">
-              <img className="avatar" src=${profile.avatar} alt=${profile.name[lang]} width="58" height="58" loading="lazy" />
+              <img className="avatar" src=${profile.avatar} alt=${profile.name[lang]} width="60" height="60" loading="lazy" />
               <div>
                 <div className="about__name">${profile.name[lang]}</div>
                 <div className="about__role">${profile.role[lang]}</div>
@@ -104,20 +114,24 @@ function ProjectCard({ project, index }) {
 
   return html`<${motion.div}
     layout
-    initial=${{ opacity: 0, y: 16 }}
+    initial=${{ opacity: 0, y: 20 }}
     animate=${{ opacity: 1, y: 0 }}
-    exit=${{ opacity: 0, y: -8 }}
-    transition=${{ duration: 0.35, delay: index * 0.03 }}
+    exit=${{ opacity: 0, y: -10 }}
+    transition=${{ duration: 0.4, delay: index * 0.035, ease: [0.22, 0.61, 0.36, 1] }}
   >
     <${TiltCard}>
       <div className="card__top">
         <span className="card__kind">${t.kinds[project.kind]}</span>
-        <span>${project.year}</span>
+        <span className="card__index">${pad(index + 1)} · ${project.year}</span>
       </div>
 
       <h3 className="card__title">${project.name[lang]}</h3>
       <p className="card__tagline">${project.tagline[lang]}</p>
       <p className="card__desc">${project.desc[lang]}</p>
+
+      <div className="card__highlights">
+        ${project.highlights[lang].map((h) => html`<span className="highlight" key=${h}>${h}</span>`)}
+      </div>
 
       <ul className="card__features">
         ${project.features[lang].map((f) => html`<li key=${f}>${f}</li>`)}
@@ -145,18 +159,46 @@ function ProjectCard({ project, index }) {
   <//>`;
 }
 
+function Tile({ item, index }) {
+  const { lang } = useApp();
+  const href = item.demo || item.repo;
+  return html`<${motion.a}
+    className="tile"
+    href=${href}
+    target="_blank"
+    rel="noreferrer"
+    initial=${{ opacity: 0, y: 12 }}
+    whileInView=${{ opacity: 1, y: 0 }}
+    viewport=${{ once: true, margin: '-40px' }}
+    transition=${{ duration: 0.4, delay: Math.min(index * 0.02, 0.3) }}
+  >
+    <span className="tile__top">
+      <span>${pad(index + 1)}</span>
+      <span>${item.year}</span>
+    </span>
+    <span className="tile__name">${item.name}</span>
+    <span className="tile__note">${item.note[lang]}</span>
+    <span className="tile__stack">
+      ${item.stack.map((s) => html`<span key=${s}>${s}</span>`)}
+    </span>
+    <span className="tile__go">${item.demo ? html`<${Icon.upRight} />` : html`<${Icon.github} />`}</span>
+  <//>`;
+}
+
 export function Work() {
   const { t } = useApp();
   const [filter, setFilter] = useState('all');
 
   const counts = useMemo(() => {
-    const base = { all: projects.length, fullstack: 0, frontend: 0, backend: 0 };
+    const base = { all: projects.length, fullstack: 0, frontend: 0, backend: 0, practice: practice.length };
     projects.forEach((p) => (base[p.kind] += 1));
     return base;
   }, []);
 
+  const showGrid = filter === 'all' || filter === 'fullstack' || filter === 'frontend' || filter === 'backend';
+  const showPractice = filter === 'all' || filter === 'practice';
   const shown = filter === 'all' ? projects : projects.filter((p) => p.kind === filter);
-  const order = ['all', 'fullstack', 'frontend', 'backend'];
+  const order = ['all', 'fullstack', 'frontend', 'backend', 'practice'];
 
   return html`<section className="section" id="work">
     <div className="wrap">
@@ -177,11 +219,26 @@ export function Work() {
         )}
       </div>
 
-      <${motion.div} layout className="grid">
+      ${showGrid &&
+      html`<${motion.div} layout className="grid">
         <${AnimatePresence} mode="popLayout">
           ${shown.map((project, i) => html`<${ProjectCard} key=${project.id} project=${project} index=${i} />`)}
         <//>
-      <//>
+      <//>`}
+
+      ${showPractice &&
+      html`<div className="practice">
+        <div className="practice__head">
+          <div>
+            <h3 className="practice__title">${t.practiceTitle}</h3>
+            <p className="practice__lede">${t.practiceLede}</p>
+          </div>
+          <span className="practice__count">${practice.length} ${t.practiceCount}</span>
+        </div>
+        <div className="tiles">
+          ${practice.map((item, i) => html`<${Tile} key=${item.id} item=${item} index=${i} />`)}
+        </div>
+      </div>`}
     </div>
   </section>`;
 }
@@ -190,12 +247,17 @@ export function Work() {
 
 export function Experience() {
   const { t, lang } = useApp();
+  const ref = useRef(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 65%'] });
+  const lineScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   return html`<section className="section" id="experience">
     <div className="wrap">
       <${SectionHead} id="experience-title" eyebrow="03" title=${t.experienceTitle} lede=${t.experienceLede} />
 
-      <div className="timeline">
+      <div className="timeline" ref=${ref}>
+        ${!reduce && html`<${motion.div} className="timeline__line" style=${{ scaleY: lineScale }} />`}
         ${experience.map(
           (job, i) => html`<${Reveal} key=${job.org.en} delay=${i * 0.06} className="job">
             <div className="job__when">${job.when[lang]}</div>
@@ -249,7 +311,7 @@ export function Contact() {
     <div className="wrap contact__inner">
       <div>
         <h2 className="contact__title">${t.contactTitle}</h2>
-        <p className="head__lede" style=${{ marginTop: '14px' }}>${t.contactLede}</p>
+        <p className="head__lede" style=${{ marginTop: '16px' }}>${t.contactLede}</p>
         <a className="mail" href=${'mailto:' + profile.email}>${profile.email}</a>
       </div>
 
