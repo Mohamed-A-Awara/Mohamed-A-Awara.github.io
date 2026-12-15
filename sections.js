@@ -273,7 +273,7 @@ export function Experience() {
       </div>
 
       <div className="earlier">
-        ${earlier.map((e) => html`<span key=${e.name}><strong>${e.name}</strong> · ${e.when}</span>`)}
+        ${earlier.map((e) => html`<span key=${e.name}><strong>${e.name}</strong>${e.role ? ' · ' + e.role[lang] : ''} · ${e.when}</span>`)}
         <span>
           <strong>${t.educationTitle}:</strong> ${education.school[lang]} · ${education.when[lang]}
         </span>
