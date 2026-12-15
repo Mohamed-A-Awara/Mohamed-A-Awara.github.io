@@ -1156,8 +1156,8 @@ export const experience = [
 ];
 
 export const earlier = [
-  { name: 'Leverage Software Solutions', when: '2022 — 2024' },
-  { name: 'NASS Academy', when: '2024 — 2025' },
+  { name: 'Leverage Software Solutions', role: { en: 'Frontend Developer', ar: 'مطور واجهات' }, when: '2022 — 2024' },
+  { name: 'NASS Academy', role: { en: 'Instructor', ar: 'مدرّب' }, when: '2024 — 2025' },
 ];
 
 export const education = {
